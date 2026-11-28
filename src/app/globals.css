@@ -2323,7 +2323,10 @@ button {
 @keyframes console-boot-label { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @keyframes console-boot-bar { from { transform: translateX(0); } to { transform: translateX(150%); } }
 
-.console-page[data-phase='departing'] { opacity: 0; pointer-events: none; transition: opacity .16s; }
+.console-page[data-phase='departing'] { pointer-events: none; }
+.console-page[data-phase='departing'] .site-header--overlay { opacity: 0; transition: opacity .16s; }
+/* Laid out during the windup, but never painted before it is on the LCD. */
+.console-page[data-concealed] { visibility: hidden; }
 .console-page[data-phase='diving'] { position: relative; min-height: 100vh; background: var(--color-bg); opacity: 0; pointer-events: none; transform-origin: 0 0; will-change: transform; }
 .console-page[data-phase='diving'][data-projected] { animation: console-page-on .26s ease-out both; }
 /* LCD pixel rows and tint that dissolve as the page becomes the viewport. */
