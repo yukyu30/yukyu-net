@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useReducer, useState, type ReactNode } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
-import { IDLE, reduceNavigation } from '@/lib/console-navigation'
+import { IDLE, concealsPage, reduceNavigation } from '@/lib/console-navigation'
 import { releasePage } from '@/lib/console-page'
 import { CONSOLE_MENU, GameConsole } from './game-console'
 
@@ -53,6 +53,7 @@ export function ConsoleNavigation({ children }: { children: ReactNode }) {
       <GameConsole navigation={navigation} page={page} onNavigate={navigate} onLanded={land} />
       {phase !== 'idle' && <p className="console-navigation-status" role="status">画面を開いています…</p>}
     </section>}
-    <div ref={setPage} className="console-page" data-phase={phase}>{children}</div>
+    <div ref={setPage} className="console-page" data-phase={phase}
+      data-concealed={concealsPage(navigation, pathname) || undefined}>{children}</div>
   </>
 }

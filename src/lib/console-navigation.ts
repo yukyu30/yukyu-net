@@ -33,3 +33,12 @@ export function reduceNavigation(state: Navigation, event: NavigationEvent): Nav
       return event.type === 'route' && event.pathname !== state.href ? IDLE : state
   }
 }
+
+/**
+ * The destination can render while the console is still winding up. The
+ * `route` event only arrives after that paint, so decide from the pathname of
+ * the same render whether the page must stay out of sight until it is on the LCD.
+ */
+export function concealsPage(state: Navigation, pathname: string) {
+  return state.phase === 'departing' && pathname !== HOME
+}

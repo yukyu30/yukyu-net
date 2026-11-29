@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { IDLE, reduceNavigation, type Navigation, type NavigationEvent } from './console-navigation'
+import { IDLE, concealsPage, reduceNavigation, type Navigation, type NavigationEvent } from './console-navigation'
 
 const run = (events: NavigationEvent[], from: Navigation = IDLE) => events.reduce(reduceNavigation, from)
 
@@ -55,5 +55,22 @@ describe('reduceNavigation', () => {
 
   it('待機中は押下以外を無視する', () => {
     expect(run([{ type: 'wound' }, { type: 'landed' }, { type: 'expired' }, { type: 'route', pathname: '/posts' }])).toBe(IDLE)
+  })
+})
+
+describe('concealsPage', () => {
+  const departing: Navigation = { phase: 'departing', href: '/posts', arrived: false, wound: false }
+
+  it('出発中に行き先が描画されたら、液晶に載るまで隠す', () => {
+    expect(concealsPage(departing, '/posts')).toBe(true)
+  })
+
+  it('出発中でもホームの間は隠さない', () => {
+    expect(concealsPage(departing, '/')).toBe(false)
+  })
+
+  it('待機中と飛び込み中は隠さない', () => {
+    expect(concealsPage(IDLE, '/posts')).toBe(false)
+    expect(concealsPage({ phase: 'diving', href: '/posts' }, '/posts')).toBe(false)
   })
 })
