@@ -11,9 +11,6 @@ export const metadata: Metadata = {
   }
 }
 
-// ルートは html/body と全体共有のシェルだけを担う。
-// ヘッダー/フッターなどのクロームは route group ((blog) / (memos)) ごとの
-// レイアウトで切り替える。
 export default function RootLayout({
   children
 }: {
