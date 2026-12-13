@@ -34,6 +34,8 @@ jobs:
       - name: Run Claude Code Review
         id: claude-review
         uses: anthropics/claude-code-action@v1
+        # The next step fails the job for anything except a confirmed auth or rate limit error.
+        continue-on-error: true
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
@@ -54,4 +56,30 @@ jobs:
           # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
           # or https://code.claude.com/docs/en/cli-reference for available options
           claude_args: '--allowed-tools "Bash(gh issue view:*),Bash(gh search:*),Bash(gh issue list:*),Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr list:*)"'
+
+      - name: Check Claude review failure
+        if: steps.claude-review.outcome == 'failure'
+        env:
+          EXECUTION_FILE: ${{ steps.claude-review.outputs.execution_file }}
+        run: |
+          # Never print the transcript or tool output to the public Actions log.
+          if [[ ! -s "$EXECUTION_FILE" ]]; then
+            echo "::error::Claude review failed without an execution report."
+            exit 1
+          fi
+          status=$(jq -r '
+            select(.[-1].type == "result" and .[-1].is_error == true)
+            | .[-1].api_error_status // (.[-2] | select(.type == "assistant") | .error)
+          ' "$EXECUTION_FILE")
+          case "$status" in
+            401|authentication_failed)
+              reason="Claude authentication failed. Check CLAUDE_CODE_OAUTH_TOKEN." ;;
+            429|rate_limit)
+              reason="Claude usage limit reached. Retry after the limit resets." ;;
+            *)
+              echo "::error::Claude review failed for an unrecognized reason."
+              exit 1 ;;
+          esac
+          echo "::warning::Review incomplete. $reason"
+          echo "**Claude review incomplete.** $reason" >> "$GITHUB_STEP_SUMMARY"
 
