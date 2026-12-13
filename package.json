@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "postbuild": "pagefind --site .next/server/app --output-path public/_pagefind",
-    "start": "next start",
+    "prestart": "node scripts/prepare-standalone.mjs",
+    "start": "node .next/standalone/server.js",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -22,7 +23,7 @@
     "gray-matter": "4.0.3",
     "lottie-web": "^5.13.0",
     "lucide-react": "^1.51.0",
-    "next": "16.3.8",
+    "next": "16.5.1",
     "next-view-transitions": "0.3.5",
     "nextra": "4.6.1",
     "nextra-theme-blog": "4.6.1",
@@ -38,7 +39,7 @@
     "@types/three": "^0.186.0",
     "@yukyu30/fluorite": "^0.1.2",
     "eslint": "9.39.5",
-    "eslint-config-next": "16.3.8",
+    "eslint-config-next": "16.5.1",
     "pagefind": "1.5.2",
     "textlint": "^15.8.0",
     "textlint-rule-preset-ja-spacing": "^3.0.3",
@@ -47,7 +48,7 @@
     "vitest": "5.0.3"
   },
   "engines": {
-    "node": ">=24.0.0 <25"
+    "node": "^22.18.0 || ^24.0.0"
   },
   "overrides": {
     "speech-rule-engine": {

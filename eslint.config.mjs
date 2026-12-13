@@ -14,10 +14,5 @@ export default defineConfig([
     // This Three.js bridge deliberately mutates an externally managed DOM surface.
     files: ['src/components/console-surface.tsx'],
     rules: { 'react-hooks/immutability': 'off' }
-  },
-  {
-    // The anchor implements history-aware back navigation, including modifier clicks.
-    files: ['src/components/memo-back-link.tsx'],
-    rules: { '@next/next/no-html-link-for-pages': 'off' }
   }
 ])
