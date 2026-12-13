@@ -12,6 +12,7 @@ const withNextra = nextra({
 })
 
 export default withNextra({
+  output: 'standalone',
   reactStrictMode: true,
   outputFileTracingExcludes: {
     '*': [
