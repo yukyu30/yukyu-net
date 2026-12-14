@@ -20,6 +20,12 @@ export default withNextra({
     ]
   },
   turbopack: {
-    root: __dirname
+    root: __dirname,
+    rules: {
+      './content/posts/*/*.{gif,png,jpg,jpeg,svg,webp,avif}': {
+        loaders: ['./scripts/post-image-loader.cjs'],
+        as: '*.js'
+      }
+    }
   }
 })
