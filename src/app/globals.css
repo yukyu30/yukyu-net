@@ -1769,6 +1769,10 @@ button {
     margin-bottom: 24px;
     position: static;
   }
+  /* 右罫線がない幅では、目印が画面の外にはみ出して横スクロールになるため消す */
+  .post-toc__item.is-active::before {
+    display: none;
+  }
   .post-body {
     padding-left: 0;
   }
