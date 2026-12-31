@@ -53,6 +53,12 @@ npm run textlint
 - `src/lib/posts.ts` が記事の読み込み・キャッシュ・タグ集計を担当
 - frontmatter のスキーマは `src/lib/frontmatter.ts` で zod 定義
 
+### リンクカード
+- 外部リンクだけの段落（`[商品名](https://...)` または URL のみ）は、ビルド時にリンク先の OGP を取得して画像つきカードで表示する
+  - 判定・取得は `src/lib/link-card.ts`、表示は `src/components/link-card.tsx`、差し込みは `src/mdx-components.tsx` の `p`
+  - OG 画像を取得できないとき（ボット拒否・タイムアウトなど）は通常のリンクのまま表示し、ビルドは失敗させない
+- 文中のリンクや内部リンクは対象外
+
 ### frontmatter 規約
 検証は 2 層構成。
 - **ビルド時の型付け・パース**: `src/lib/frontmatter.ts` の zod スキーマ。frontmatter を型付きで読み込むために使う。
