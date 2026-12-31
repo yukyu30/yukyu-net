@@ -1,5 +1,7 @@
 import type { HTMLAttributes, ImgHTMLAttributes, ReactNode, TableHTMLAttributes } from 'react'
 import { useMDXComponents as getThemeComponents } from 'nextra-theme-blog'
+import { LinkCard } from '@/components/link-card'
+import { getStandaloneLink } from '@/lib/link-card'
 
 const themeComponents = getThemeComponents()
 
@@ -39,10 +41,18 @@ function ResponsiveTable({ children, ...rest }: TableHTMLAttributes<HTMLTableEle
   )
 }
 
+/** 外部リンクだけの段落は OG 画像つきのカードにする */
+function Paragraph({ children, ...rest }: HTMLAttributes<HTMLParagraphElement>) {
+  const paragraph = <p {...rest}>{children}</p>
+  const link = getStandaloneLink(children)
+  return link ? <LinkCard link={link} id={rest.id} fallback={paragraph} /> : paragraph
+}
+
 export function useMDXComponents(components?: Record<string, React.ComponentType>) {
   return {
     ...themeComponents,
     wrapper: PassthroughWrapper,
+    p: Paragraph,
     img: PlainImg,
     pre: PlainPre,
     table: ResponsiveTable,
