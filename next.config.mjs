@@ -14,6 +14,16 @@ const withNextra = nextra({
 export default withNextra({
   output: 'standalone',
   reactStrictMode: true,
+  async redirects() {
+    return [
+      // 公開後に日付とスラッグを変更した記事
+      {
+        source: '/posts/2026-12-31-my-2026',
+        destination: '/posts/2027-01-01-my-2026',
+        permanent: true
+      }
+    ]
+  },
   outputFileTracingExcludes: {
     '*': [
       'content/posts/**/*.{gif,png,jpg,jpeg,svg,webp,avif}'
