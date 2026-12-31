@@ -45,7 +45,7 @@ function ResponsiveTable({ children, ...rest }: TableHTMLAttributes<HTMLTableEle
 function Paragraph({ children, ...rest }: HTMLAttributes<HTMLParagraphElement>) {
   const paragraph = <p {...rest}>{children}</p>
   const link = getStandaloneLink(children)
-  return link ? <LinkCard link={link} fallback={paragraph} /> : paragraph
+  return link ? <LinkCard link={link} id={rest.id} fallback={paragraph} /> : paragraph
 }
 
 export function useMDXComponents(components?: Record<string, React.ComponentType>) {

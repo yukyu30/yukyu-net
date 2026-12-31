@@ -57,7 +57,7 @@ npm run textlint
 - 外部リンクだけの段落（`[商品名](https://...)` または URL のみ）は、ビルド時にリンク先の OGP を取得して画像つきカードで表示する
   - 判定・取得は `src/lib/link-card.ts`、表示は `src/components/link-card.tsx`、差し込みは `src/mdx-components.tsx` の `p`
   - OG 画像を取得できないとき（ボット拒否・タイムアウトなど）は通常のリンクのまま表示し、ビルドは失敗させない
-- 文中のリンクや内部リンクは対象外
+- 文中のリンクと `/posts/...` のような相対リンクは対象外（`https://yukyu.net/...` と書けば自サイトの記事もカードになる）
 
 ### frontmatter 規約
 検証は 2 層構成。

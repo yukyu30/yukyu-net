@@ -18,6 +18,15 @@ describe('getStandaloneLink', () => {
     })
   })
 
+  it('大文字のスキームも扱い、URL の後ろに説明がある文字列は label として残す', () => {
+    expect(getStandaloneLink(link('HTTPS://example.com', 'HTTPS://example.com'))).toEqual({
+      href: 'HTTPS://example.com'
+    })
+    expect(getStandaloneLink(link('https://example.com', 'https://example.com (説明)'))?.label).toBe(
+      'https://example.com (説明)'
+    )
+  })
+
   it('文中のリンク・複数リンク・内部リンク・画像リンクは対象外', () => {
     const a = link('https://example.com', 'a')
     expect(getStandaloneLink(['詳しくは', a])).toBeNull()
@@ -60,11 +69,11 @@ describe('fetchLinkMetadata', () => {
   it('Shift_JIS のページを読める', async () => {
     const title = new Uint8Array([0x93, 0xfa, 0x96, 0x7b])
     const body = Buffer.concat([
-      Buffer.from('<meta charset="shift_jis"><meta property="og:title" content="'),
+      Buffer.from('<meta charset = "shift_jis"><meta property="og:title" content="'),
       title,
       Buffer.from('">')
     ])
-    vi.stubGlobal('fetch', async () => new Response(body, { headers: { 'content-type': 'text/html' } }))
+    vi.stubGlobal('fetch', async () => new Response(body, { headers: { 'content-type': 'TEXT/HTML' } }))
     expect((await fetchLinkMetadata('https://example.com'))?.title).toBe('日本')
   })
 

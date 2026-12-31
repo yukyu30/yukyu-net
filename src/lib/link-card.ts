@@ -20,7 +20,19 @@ const NAMED_ENTITIES: Record<string, string> = {
   gt: '>',
   quot: '"',
   apos: "'",
-  nbsp: ' '
+  nbsp: ' ',
+  copy: '©',
+  reg: '®',
+  trade: '™',
+  mdash: '—',
+  ndash: '–',
+  hellip: '…',
+  middot: '·',
+  times: '×',
+  lsquo: '‘',
+  rsquo: '’',
+  ldquo: '“',
+  rdquo: '”'
 }
 
 function decodeEntities(value: string): string {
@@ -52,11 +64,11 @@ export function getStandaloneLink(children: ReactNode): StandaloneLink | null {
   }
 
   const { href, children: linkChildren } = nodes[0].props
-  if (typeof href !== 'string' || !/^https?:\/\//.test(href) || !URL.canParse(href)) return null
+  if (typeof href !== 'string' || !/^https?:\/\//i.test(href) || !URL.canParse(href)) return null
 
   const text = plainText(linkChildren)?.trim()
   if (!text) return null
-  return /^https?:\/\//.test(text) ? { href } : { href, label: text }
+  return /^https?:\/\/\S+$/i.test(text) ? { href } : { href, label: text }
 }
 
 /** HTML から OGP を読み取る。相対パスの画像は pageUrl を基準に解決する */
@@ -94,7 +106,7 @@ export function parseLinkMetadata(html: string, pageUrl: string): LinkMetadata {
 function decodeHtml(body: ArrayBuffer, contentType: string): string {
   const head = new TextDecoder('latin1').decode(body.slice(0, 2048))
   const charset =
-    contentType.match(/charset=["']?([\w-]+)/i)?.[1] ?? head.match(/<meta[^>]+charset=["']?([\w-]+)/i)?.[1]
+    contentType.match(/charset\s*=\s*["']?([\w-]+)/i)?.[1] ?? head.match(/<meta[^>]+charset\s*=\s*["']?([\w-]+)/i)?.[1]
   try {
     return new TextDecoder(charset ?? 'utf-8').decode(body)
   } catch {
@@ -114,7 +126,7 @@ export async function fetchLinkMetadata(url: string): Promise<LinkMetadata | nul
       },
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
     })
-    const contentType = response.headers.get('content-type') ?? ''
+    const contentType = response.headers.get('content-type')?.toLowerCase() ?? ''
     if (!response.ok || !contentType.includes('html')) return null
     return parseLinkMetadata(decodeHtml(await response.arrayBuffer(), contentType), response.url || url)
   } catch {
