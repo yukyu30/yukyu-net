@@ -1446,6 +1446,13 @@ button {
   margin: 16px auto;
 }
 
+.post-body video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 16px auto;
+}
+
 .post-body .link-card {
   display: flex;
   align-items: stretch;
