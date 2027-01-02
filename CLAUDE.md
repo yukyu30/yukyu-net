@@ -27,7 +27,7 @@ npm run test:watch
 # 旧 v2 の Markdown 記事を MDX に変換するスクリプト（必要時のみ）
 npm run convert:posts
 
-# 記事の JPEG を WebP に変換し、参照も書き換える（CI が PR でも自動実行）
+# 記事の JPEG を WebP に変換し、参照も書き換える（同じリポジトリの PR では CI が自動実行。フォークの PR では手動で実行する）
 npm run convert:webp
 
 # 型チェック

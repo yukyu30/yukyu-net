@@ -36,16 +36,18 @@ export function rewriteReferences(
   converted: ReadonlyArray<Pick<Converted, 'slug' | 'from' | 'to'>>
 ): string {
   let next = body
-  // a.jpg の置換が a.jpg.webp のような別ファイルの参照を壊さないよう、続きがある名前は除く
-  const replacePath = (from: string, to: string) => {
+  // 別ファイルの参照を壊さないよう、前後に続きがある文字列（../a.jpg、a.jpg.webp、他サイトの URL）は除く
+  const ABSOLUTE = String.raw`(?<=^|[\s"'(<]|https://yukyu\.net)`
+  const RELATIVE = String.raw`(?<![\w./])`
+  const replacePath = (before: string, from: string, to: string) => {
     const escaped = from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    next = next.replace(new RegExp(`${escaped}(?!\\.?\\w)`, 'g'), () => to)
+    next = next.replace(new RegExp(`${before}${escaped}(?!\\.?\\w)`, 'g'), () => to)
   }
   for (const { slug: owner, from, to } of converted) {
     const encodings = [(s: string) => s, encodeURI, encodeURIComponent]
     for (const encode of encodings) {
-      replacePath(`/posts/${owner}/${encode(from)}`, `/posts/${owner}/${encode(to)}`)
-      if (owner === slug) replacePath(`./${encode(from)}`, `./${encode(to)}`)
+      replacePath(ABSOLUTE, `/posts/${owner}/${encode(from)}`, `/posts/${owner}/${encode(to)}`)
+      if (owner === slug) replacePath(RELATIVE, `./${encode(from)}`, `./${encode(to)}`)
     }
   }
   return next

@@ -23,6 +23,15 @@ describe('rewriteReferences', () => {
     )
   })
 
+  it('他サイトの URL と親ディレクトリの参照は変えない', () => {
+    const jpg = [{ slug: 's', from: 'a.jpg', to: 'a.webp' }]
+    const keep = 'https://example.com/posts/s/a.jpg ![](../a.jpg)'
+    expect(rewriteReferences(keep, 's', jpg)).toBe(keep)
+    expect(rewriteReferences('thumbnail: /posts/s/a.jpg\nhttps://yukyu.net/posts/s/a.jpg', 's', jpg)).toBe(
+      'thumbnail: /posts/s/a.webp\nhttps://yukyu.net/posts/s/a.webp'
+    )
+  })
+
   it('名前が前方一致する別ファイルの参照は変えない', () => {
     const jpg = [{ slug: 's', from: 'a.jpg', to: 'a.webp' }]
     expect(rewriteReferences('![](./a.jpg) ![](./a.jpg.webp)', 's', jpg)).toBe('![](./a.webp) ![](./a.jpg.webp)')

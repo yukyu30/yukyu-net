@@ -4,52 +4,79 @@ name: webp
 on:
   pull_request:
     paths:
-      - 'content/posts/**/*.jpg'
-      - 'content/posts/**/*.jpeg'
-      - 'content/posts/**/*.JPG'
-      - 'content/posts/**/*.JPEG'
+      - 'content/posts/**/*.[jJ][pP][gG]'
+      - 'content/posts/**/*.[jJ][pP][eE][gG]'
 
 permissions:
-  contents: write
-  actions: write
+  contents: read
 
 concurrency:
   group: webp-${{ github.head_ref }}
   cancel-in-progress: true
 
 jobs:
+  # PR のコードと依存パッケージを実行するので、書き込み権限は渡さない
   convert:
     # フォークのブランチには書き込めない
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    env:
-      HEAD_REF: ${{ github.head_ref }}
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.head_ref }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: '.node-version'
           cache: npm
       - run: npm ci
       - run: npm run convert:webp
-      - name: Commit converted images
-        id: commit
+      - name: Export changes
+        id: diff
         run: |
           git add -A content/posts
           if git diff --cached --quiet; then
             echo "変換対象なし"
             exit 0
           fi
+          git diff --cached --binary > "$RUNNER_TEMP/webp.patch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.diff.outputs.changed == 'true'
+        with:
+          name: webp-patch
+          path: ${{ runner.temp }}/webp.patch
+          retention-days: 1
+
+  # 書き込み権限を持つ。PR のコードは実行せず、content/posts への差分だけを適用する
+  commit:
+    needs: convert
+    if: needs.convert.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    env:
+      HEAD_REF: ${{ github.head_ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: webp-patch
+          path: ${{ runner.temp }}
+      - name: Commit converted images
+        run: |
+          git apply --index --include='content/posts/*' "$RUNNER_TEMP/webp.patch"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'JPEGをWebPに変換'
           git push origin "HEAD:refs/heads/$HEAD_REF"
-          echo "pushed=true" >> "$GITHUB_OUTPUT"
       # GITHUB_TOKEN の push では他のワークフローが動かないため、変換後のコミットを明示的に検証する
       - name: Verify converted commit
-        if: steps.commit.outputs.pushed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run verify.yml --ref "$HEAD_REF"
