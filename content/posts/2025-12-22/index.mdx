@@ -1,7 +1,7 @@
 ---
 title: VRChatアバターをMarvelous Designerに持っていくのをサポートするBlenderアドオンを作りました
 date: 2025-12-22
-thumbnail: /posts/2025-12-22/bone-remove.png
+thumbnail: /posts/2025-12-22/bone-remove.webp
 tag:
   - つくったもの
   - Advent Calendar
@@ -41,11 +41,11 @@ Blender4.0,5.0系での動作を確認しています。
 ### ボーンの削除
 Hair Rootなどを選択して、
 Delete Bone with Child Bonesを実行すると、選んだボーンの子のすべてのボーンを一括削除します。
-![alt text](./bone-remove.png)
+![alt text](./bone-remove.webp)
 
 ### シェイプキーの一括適用
 Apply All Shapekeysを実行すると、現在の状態をデフォルトとしてシェイプキーを適用し、他のシェイプキーを削除します。
-![alt text](./shapekey.png)
+![alt text](./shapekey.webp)
 
 ### Aポーズ変換
 Aポーズの変換、適用を簡単にできる機能です。
@@ -56,13 +56,13 @@ Aポーズの変換、適用を簡単にできる機能です。
 4. Set A Poseを実行し、Aポーズの確認をします
 5. 確認して問題がなかったら、 Apply as Rest Poseを押してAポーズを適用します
 
-![alt text](./apose.png)
+![alt text](./apose.webp)
 
 ### Bodyと衣装の分割エクスポート
 Aポーズ同様に、メッシュを選択、+ボタンを押して、Body・衣装のスロットに分けて登録していきます。
 その後、Export Separeted Partsを実行すると、アバターはFBX、衣装はobjとしてエクスポートされます。
-![alt text](./body.png)
-![alt text](./export.png)
+![alt text](./body.webp)
+![alt text](./export.webp)
 
 ### マテリアルの一括削除
 マテリアルエラーになっているマテリアルがあると、Marvelous Designerにうまく読み込めなくなるため必要に応じて削除します。
@@ -71,14 +71,14 @@ Aポーズ同様に、メッシュを選択、+ボタンを押して、Body・�
 body.fbxは通常通りアバターとしてインポートします。
 デフォルトの設定で読み込めば、正しく読み込まれるはずです。
 
-![alt text](./importavater.png)
+![alt text](./importavater.webp)
 
 objは副資材としてインポートします。インポートから追加を選び、objファイルを選択します。
-![alt text](./importobj.png)
+![alt text](./importobj.webp)
 
 副資材を選択して、フリーズさせるとシミュレーション時に物理演算が有効になります。これによって、重ね着の衣装を作る際やアバターの標準の下着をそのまま利用して衣装を作成できます。
 
-![alt text](./shimy.png)
+![alt text](./shimy.webp)
 
 ## アドオン制作の過程
 
