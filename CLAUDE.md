@@ -27,6 +27,9 @@ npm run test:watch
 # 旧 v2 の Markdown 記事を MDX に変換するスクリプト（必要時のみ）
 npm run convert:posts
 
+# 記事の JPEG と PNG を WebP に変換し（長辺は 2400px まで縮小）、参照も書き換える（同じリポジトリの PR では CI が自動実行。フォークの PR では手動で実行する）
+npm run convert:webp
+
 # 型チェック
 npm run typecheck
 
@@ -45,12 +48,13 @@ npm run textlint
 ### 記事管理
 - 記事と画像は `content/posts/{slug}/` にまとめて格納
   - 本文: `content/posts/{slug}/index.mdx`
-  - 画像: 同じディレクトリに置く（例 `content/posts/{slug}/cover.jpeg`）
-- MDX 本文の画像参照は相対パス `![](./cover.jpeg)` を使う（Nextra が `next/image` 最適化）
-- frontmatter `thumbnail` は URL 形式 `/posts/{slug}/cover.jpeg`
+  - 画像: 同じディレクトリに置く（例 `content/posts/{slug}/cover.webp`）
+- MDX 本文の画像参照は相対パス `![](./cover.webp)` を使う（Nextra が `next/image` 最適化）
+- frontmatter `thumbnail` は URL 形式 `/posts/{slug}/cover.webp`
   - `src/app/posts/[slug]/[file]/route.ts`（`force-static` + `dynamicParams: false`）が `content/posts/{slug}/{file}` を直接配信。`generateStaticParams` で全画像を列挙してビルド時に静的化される
   - `next.config.mjs` の `outputFileTracingExcludes` で画像をサーバーバンドルから除外
 - `src/lib/posts.ts` が記事の読み込み・キャッシュ・タグ集計を担当
+- JPEG と PNG は `.github/workflows/webp.yml` が PR 上で WebP に変換してコミットする（`scripts/convert-to-webp.ts`）。長辺は 2400px まで縮小し、WebP のほうが大きくなる画像は元のまま残る
 - frontmatter のスキーマは `src/lib/frontmatter.ts` で zod 定義
 
 ### リンクカード
@@ -73,7 +77,7 @@ npm run textlint
 | `author` | ✅ | `fluorite.config.mjs` の `AUTHORS` のいずれか |
 | `tag` | ✅ | `CANONICAL_TAGS` のみで構成された非空配列 |
 | `description` | 任意 | 文字列。一覧/OGP の説明文 |
-| `thumbnail` | 任意 | `/` 始まりの絶対パス（例 `/posts/{slug}/cover.jpeg`） |
+| `thumbnail` | 任意 | `/` 始まりの絶対パス（例 `/posts/{slug}/cover.webp`） |
 | `coAuthors` | 任意 | `AUTHORS` の配列 |
 
 - 許可タグ (`CANONICAL_TAGS`) と著者 (`AUTHORS`) の正規セットは `fluorite.config.mjs` が単一の管理元。タグや著者を増やすときはここを更新する。

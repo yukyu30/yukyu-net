@@ -63,7 +63,7 @@ author: yukyu
 - `author` は `yukyu`
 - 任意項目:
   - `description: "..."`（一覧・OGP の説明文）
-  - `thumbnail: /posts/{slug}/cover.jpeg`（`/` 始まりの絶対パス）
+  - `thumbnail: /posts/{slug}/cover.webp`（`/` 始まりの絶対パス）
   - `coAuthors: [...]`（`AUTHORS` の配列）
 
 ## 新規作成の手順
@@ -82,7 +82,7 @@ author: yukyu
 
 - ユーザーの口調・文体に合わせる（このブログはカジュアルな一人称・常体で書かれていることが多い。迷う場合は直近記事のトーンを参照する）
 - 見出しは `##` から始める（`#` は使わない）
-- 画像は記事と同じディレクトリに置き、MDX 本文では相対パス `![alt text](./filename.jpg)` を使う（Nextra が `next/image` で最適化する）
+- 画像は記事と同じディレクトリに置き、MDX 本文では相対パス `![alt text](./filename.webp)` を使う（Nextra が `next/image` で最適化する）。JPEG と PNG は `npm run convert:webp` で変換すると参照も書き換わる。WebP のほうが大きい画像は元の形式のまま残るので、実際のファイル名に合わせて参照する
 - 外部リンクは `[テキスト](URL)` 形式
 - MDX の strict JSX ルールを守る（`class` ではなく `className`、`<br>` ではなく `<br/>`、inline `style` 文字列は不可）
 - 記事は短くても OK。無理に長くしない
