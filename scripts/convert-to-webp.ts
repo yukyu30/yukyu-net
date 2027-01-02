@@ -6,7 +6,9 @@ import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
 const QUALITY = 80
-const JPEG = /\.jpe?g$/i
+/** 長辺の上限（px）。本文の表示幅に対して十分大きく、原寸の写真を配信しないための値 */
+export const MAX_EDGE = 2400
+const SOURCE = /\.(?:jpe?g|png)$/i
 
 export interface Converted {
   slug: string
@@ -61,7 +63,7 @@ export async function convertPosts(postsDir: string) {
   for (const slug of slugs) {
     const names = await readdir(join(postsDir, slug))
     const taken = new Set(names)
-    for (const from of names.filter((name) => JPEG.test(name)).sort()) {
+    for (const from of names.filter((name) => SOURCE.test(name)).sort()) {
       const to = webpName(from, taken)
       taken.add(to)
       jobs.push({ slug, from, to })
@@ -76,7 +78,11 @@ export async function convertPosts(postsDir: string) {
       for (let job = queue.shift(); job; job = queue.shift()) {
         const source = await readFile(join(postsDir, job.slug, job.from))
         // EXIF の回転を画素に反映する。EXIF（位置情報など）は出力に残らない
-        const output = await sharp(source).autoOrient().webp({ quality: QUALITY }).toBuffer()
+        const output = await sharp(source)
+          .autoOrient()
+          .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: 'inside', withoutEnlargement: true })
+          .webp({ quality: QUALITY })
+          .toBuffer()
         if (output.length >= source.length) {
           skipped.push(`${job.slug}/${job.from}`)
           continue
@@ -105,7 +111,7 @@ async function main() {
   const mb = (bytes: number) => `${(bytes / 1_000_000).toFixed(1)}MB`
   const sum = (key: 'before' | 'after') => converted.reduce((total, item) => total + item[key], 0)
   console.log(`${converted.length}枚を変換: ${mb(sum('before'))} -> ${mb(sum('after'))}`)
-  for (const name of skipped) console.log(`WebPのほうが大きいためJPEGのまま: ${name}`)
+  for (const name of skipped) console.log(`WebPのほうが大きいため元の画像のまま: ${name}`)
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

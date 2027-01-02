@@ -27,7 +27,7 @@ npm run test:watch
 # 旧 v2 の Markdown 記事を MDX に変換するスクリプト（必要時のみ）
 npm run convert:posts
 
-# 記事の JPEG を WebP に変換し、参照も書き換える（同じリポジトリの PR では CI が自動実行。フォークの PR では手動で実行する）
+# 記事の JPEG と PNG を WebP に変換し（長辺は 2400px まで縮小）、参照も書き換える（同じリポジトリの PR では CI が自動実行。フォークの PR では手動で実行する）
 npm run convert:webp
 
 # 型チェック
@@ -54,7 +54,7 @@ npm run textlint
   - `src/app/posts/[slug]/[file]/route.ts`（`force-static` + `dynamicParams: false`）が `content/posts/{slug}/{file}` を直接配信。`generateStaticParams` で全画像を列挙してビルド時に静的化される
   - `next.config.mjs` の `outputFileTracingExcludes` で画像をサーバーバンドルから除外
 - `src/lib/posts.ts` が記事の読み込み・キャッシュ・タグ集計を担当
-- JPEG は `.github/workflows/webp.yml` が PR 上で WebP に変換してコミットする（`scripts/convert-jpeg-to-webp.ts`）。WebP のほうが大きくなる画像は JPEG のまま残る
+- JPEG と PNG は `.github/workflows/webp.yml` が PR 上で WebP に変換してコミットする（`scripts/convert-to-webp.ts`）。長辺は 2400px まで縮小し、WebP のほうが大きくなる画像は元のまま残る
 - frontmatter のスキーマは `src/lib/frontmatter.ts` で zod 定義
 
 ### リンクカード

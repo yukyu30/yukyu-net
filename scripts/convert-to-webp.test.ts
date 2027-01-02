@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import sharp from 'sharp'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { convertPosts, rewriteReferences, webpName } from './convert-jpeg-to-webp'
+import { convertPosts, MAX_EDGE, rewriteReferences, webpName } from './convert-to-webp'
 
 describe('webpName', () => {
   it('拡張子を webp に変え、衝突したら元の拡張子を残す', () => {
@@ -69,6 +69,21 @@ describe('convertPosts', () => {
     expect([meta.format, meta.width, meta.height, meta.exif]).toEqual(['webp', 40, 80, undefined])
 
     expect((await convertPosts(dir)).converted).toHaveLength(0)
+  })
+
+  it('長辺を上限まで縮め、PNG の透過を保ち、小さい画像は拡大しない', async () => {
+    const png = (width: number, height: number) =>
+      sharp({ create: { width, height, channels: 4, background: { r: 0, g: 44, b: 237, alpha: 0.5 } } })
+        .png({ compressionLevel: 0 })
+        .toBuffer()
+    await writeFile(join(dir, 's/big.png'), await png(1000, MAX_EDGE * 2))
+    await writeFile(join(dir, 's/small.PNG'), await png(80, 40))
+
+    expect((await convertPosts(dir)).converted).toHaveLength(2)
+    const big = await sharp(join(dir, 's/big.webp')).metadata()
+    const small = await sharp(join(dir, 's/small.webp')).metadata()
+    expect([big.width, big.height, big.hasAlpha]).toEqual([500, MAX_EDGE, true])
+    expect([small.width, small.height]).toEqual([80, 40])
   })
 
   it('WebP のほうが大きければ JPEG のまま残す', async () => {

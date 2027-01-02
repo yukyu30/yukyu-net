@@ -1,11 +1,12 @@
 name: webp
 
-# PR に入った記事の JPEG を WebP に変換し、同じブランチへコミットする
+# PR に入った記事の JPEG と PNG を WebP に変換し、同じブランチへコミットする
 on:
   pull_request:
     paths:
       - 'content/posts/**/*.[jJ][pP][gG]'
       - 'content/posts/**/*.[jJ][pP][eE][gG]'
+      - 'content/posts/**/*.[pP][nN][gG]'
 
 permissions:
   contents: read
@@ -73,7 +74,7 @@ jobs:
           git apply --index --include='content/posts/*' "$RUNNER_TEMP/webp.patch"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'JPEGをWebPに変換'
+          git commit -m '画像をWebPに変換'
           git push origin "HEAD:refs/heads/$HEAD_REF"
       # GITHUB_TOKEN の push では他のワークフローが動かないため、変換後のコミットを明示的に検証する
       - name: Verify converted commit
