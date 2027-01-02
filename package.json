@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "convert:posts": "tsx scripts/convert-posts.ts",
+    "convert:webp": "tsx scripts/convert-jpeg-to-webp.ts",
     "textlint": "textlint \"content/posts/**/*.mdx\"",
     "lint:frontmatter": "fluorite check"
   },
